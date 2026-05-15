@@ -1,0 +1,33 @@
+import org.springframework.stereotype.Service;
+
+@Service
+public class RagService {
+
+    public String retrieve(String question) {
+
+        double[] questionVector =
+                EmbeddingUtil.createEmbedding(question);
+
+        String bestDoc = "";
+        double bestScore = -1;
+
+        for (String doc : DocumentStore.DOCUMENTS) {
+
+            double[] docVector =
+                    EmbeddingUtil.createEmbedding(doc);
+
+            double score =
+                    EmbeddingUtil.cosineSimilarity(
+                            questionVector,
+                            docVector
+                    );
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestDoc = doc;
+            }
+        }
+
+        return bestDoc;
+    }
+}
